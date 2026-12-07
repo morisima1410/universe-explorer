@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Universe Explorer — Explore Beyond the Infinite</title>
+    <meta
+      name="description"
+      content="Explore Beyond the Infinite — An interactive 3D space exploration platform featuring galaxies, black holes, nebulae, planets, and deep space."
+    />
+    <meta property="og:title" content="Universe Explorer — Explore Beyond the Infinite" />
+    <meta
+      property="og:description"
+      content="Interactive 3D cosmic visualizations built with Three.js, WebGL, and GSAP."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: Oxanium (Display), Plus Jakarta Sans (Body), JetBrains Mono (Astronomical Data) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Oxanium:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./style.css" />
+
+    <!-- Importmap ensures Three.js and Addons share one module instance in Live Server & Browser -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <!-- GSAP + ScrollTrigger (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  </head>
+  <body>
+    <!-- Fixed Shared WebGL Canvas (Scissored per visible 3D viewport for 60fps & single context safety) -->
+    <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+
+    <!-- Cosmic Preloader -->
+    <div id="preloader" class="preloader" role="status" aria-live="polite">
+      <div class="preloader-inner">
+        <div class="preloader-orbit" aria-hidden="true">
+          <img src="./assets/images/universe-emblem.svg" alt="" width="76" height="76" />
+        </div>
+        <h2 class="preloader-title">UNIVERSE EXPLORER</h2>
+        <p class="preloader-sub">Explore Beyond the Infinite</p>
+        <div class="preloader-bar-track" aria-hidden="true">
+          <div id="preloader-bar" class="preloader-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WebGL Unsupported / Context Fallback Banner (Hidden when WebGL is active) -->
+    <div id="webgl-fallback" class="webgl-fallback hidden" role="alert">
+      <img src="./assets/images/webgl-fallback.svg" alt="Deep space cosmos illustration" />
+      <div class="webgl-fallback-copy">
+        <h3>Hardware 3D Rendering Unavailable</h3>
+        <p>
+          Your current browser or device has disabled WebGL acceleration. Interactive 3D canvases have switched to
+          high-contrast cosmic previews while astronomical telemetry remains fully accessible.
+        </p>
+      </div>
+    </div>
+
+    <!-- Top Navigation Bar (Strict 3-Zone Contract) -->
+    <header id="site-header" class="site-header">
+      <div class="header-inner">
+        <a href="#hero" class="brand-wordmark">UNIVERSE EXPLORER</a>
+
+        <nav class="desktop-nav" aria-label="Primary Navigation">
+          <a href="#hero" class="nav-link is-active" data-nav="hero">Home</a>
+          <a href="#galaxies" class="nav-link" data-nav="galaxies">Galaxies</a>
+          <a href="#blackhole" class="nav-link" data-nav="blackhole">Black Holes</a>
+          <a href="#nebula" class="nav-link" data-nav="nebula">Nebula</a>
+          <a href="#planets" class="nav-link" data-nav="planets">Planets</a>
+          <a href="#facts" class="nav-link" data-nav="facts">Space Facts</a>
+        </nav>
+
+        <div class="header-actions">
+          <button id="global-fullscreen-btn" class="btn-header-action" type="button" aria-label="Toggle Fullscreen">
+            Fullscreen
+          </button>
+          <button
+            id="mobile-menu-toggle"
+            class="mobile-menu-toggle"
+            type="button"
+            aria-label="Open Navigation Menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Animated Mobile Navigation Drawer -->
+      <div id="mobile-nav-drawer" class="mobile-nav-drawer" aria-hidden="true">
+        <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+          <a href="#hero" class="mobile-nav-link">Home</a>
+          <a href="#galaxies" class="mobile-nav-link">Galaxies</a>
+          <a href="#blackhole" class="mobile-nav-link">Black Holes</a>
+          <a href="#nebula" class="mobile-nav-link">Nebula</a>
+          <a href="#planets" class="mobile-nav-link">Planets</a>
+          <a href="#deepspace" class="mobile-nav-link">Deep Space</a>
+          <a href="#facts" class="mobile-nav-link">Space Facts</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================================================================ -->
+      <!-- SECTION 1: HERO — EXPLORE THE UNIVERSE                           -->
+      <!-- ================================================================ -->
+      <section id="hero" class="hero-section">
+        <div id="stage-hero" class="stage-viewport stage-hero" data-scene="hero"></div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <div class="hero-content">
+          <p class="section-kicker hero-stagger">Universe Explorer · Explore Beyond the Infinite</p>
+          <h1 class="hero-title hero-stagger">THE UNIVERSE IS WAITING</h1>
+          <p class="hero-subtitle hero-stagger">
+            Discover the mysteries of space, explore distant galaxies and travel beyond the limits of imagination.
+          </p>
+
+          <div class="hero-cta-row hero-stagger">
+            <a href="#galaxies" class="btn-primary">START EXPLORING</a>
+            <a href="#deepspace" class="btn-secondary">DISCOVER THE COSMOS</a>
+          </div>
+        </div>
+
+        <!-- Subtle bottom hero controls -->
+        <div class="hero-bottom-bar">
+          <span class="hint-text">Move cursor for cosmic parallax · Drag stage to orbit</span>
+          <div class="scene-mini-controls">
+            <button type="button" class="ctrl-btn" data-action="toggle-pause" data-target="hero">Pause</button>
+            <button type="button" class="ctrl-btn" data-action="reset-camera" data-target="hero">Reset View</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 2: GALAXY EXPLORER                                       -->
+      <!-- ================================================================ -->
+      <section id="galaxies" class="explorer-section">
+        <div class="section-container">
+          <div class="section-header reveal-up">
+            <p class="section-kicker">Galactic Cartography · Deep Field Survey</p>
+            <h2 class="section-title">Galaxy Explorer</h2>
+            <p class="section-lead">
+              Inspect five distinct galactic architectures rendered from thousands of stellar particles and glowing
+              hydrogen nurseries. Click any orbital beacon inside the 3D field to examine its structure.
+            </p>
+          </div>
+
+          <!-- Selector Strip -->
+          <div class="selector-strip reveal-up" role="tablist" aria-label="Galaxy Selection">
+            <button type="button" class="tab-btn is-active" data-galaxy="spiral" role="tab" aria-selected="true">
+              Spiral Galaxy
+            </button>
+            <button type="button" class="tab-btn" data-galaxy="elliptical" role="tab" aria-selected="false">
+              Elliptical Galaxy
+            </button>
+            <button type="button" class="tab-btn" data-galaxy="irregular" role="tab" aria-selected="false">
+              Irregular Galaxy
+            </button>
+            <button type="button" class="tab-btn" data-galaxy="milkyway" role="tab" aria-selected="false">
+              Milky Way
+            </button>
+            <button type="button" class="tab-btn" data-galaxy="andromeda" role="tab" aria-selected="false">
+              Andromeda Galaxy
+            </button>
+          </div>
+
+          <div class="explorer-grid reveal-up" id="shell-galaxies">
+            <!-- Interactive 3D Viewport -->
+            <div class="viewport-frame">
+              <div id="stage-galaxies" class="stage-viewport" data-scene="galaxies" tabindex="0"></div>
+
+              <div class="viewport-dock">
+                <div class="dock-hint">Drag to rotate · Scroll to zoom · Click glowing rings</div>
+                <div class="dock-controls">
+                  <button type="button" class="ctrl-btn" data-action="zoom-in" data-target="galaxies">+</button>
+                  <button type="button" class="ctrl-btn" data-action="zoom-out" data-target="galaxies">-</button>
+                  <button type="button" class="ctrl-btn" data-action="toggle-pause" data-target="galaxies">Pause</button>
+                  <button type="button" class="ctrl-btn" data-action="reset-camera" data-target="galaxies">Reset</button>
+                  <button type="button" class="ctrl-btn" data-action="fullscreen" data-target="galaxies">
+                    Fullscreen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Galaxy Info Panel -->
+            <aside class="info-panel" aria-live="polite">
+              <p id="galaxy-type" class="info-kicker">SA(s)b Spiral Galaxy</p>
+              <h3 id="galaxy-name" class="info-title">Grand Design Spiral Galaxy</h3>
+              <p id="galaxy-desc" class="info-desc">
+                Symmetrical logarithmic spiral arms sweep outward from a luminous golden bulge, lined with glowing
+                magenta hydrogen nurseries and young blue supergiants.
+              </p>
+
+              <div class="metrics-grid">
+                <div class="metric-cell">
+                  <span class="metric-label">Diameter</span>
+                  <span id="galaxy-diameter" class="metric-value">115,000 ly</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Stellar Population</span>
+                  <span id="galaxy-stars" class="metric-value">250 Billion</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Distance</span>
+                  <span id="galaxy-distance" class="metric-value">27 Million ly</span>
+                </div>
+              </div>
+
+              <div class="hotspot-box">
+                <p id="galaxy-hotspot-kicker" class="hotspot-kicker">Selected Region · Interactive Beacon</p>
+                <h4 id="galaxy-hotspot-title" class="hotspot-title">Click a glowing beacon inside the galaxy</h4>
+                <p id="galaxy-hotspot-detail" class="hotspot-detail">
+                  Three-dimensional markers highlight key cores, spiral nurseries, and satellite clusters.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 3: BLACK HOLE SIMULATOR                                  -->
+      <!-- ================================================================ -->
+      <section id="blackhole" class="explorer-section section-alt">
+        <div class="section-container">
+          <div class="section-header reveal-up">
+            <p class="section-kicker">Relativistic Astrophysics · Event Horizon</p>
+            <h2 class="section-title">Black Hole Simulator</h2>
+            <p class="section-lead">
+              Witness spacetime curvature around a supermassive singularity—complete with a glowing orange-and-purple
+              Keplerian accretion disk, relativistic Doppler beaming, and Einstein gravitational lensing.
+            </p>
+          </div>
+
+          <div class="explorer-grid reveal-up" id="shell-blackhole">
+            <div class="viewport-frame">
+              <div id="stage-blackhole" class="stage-viewport" data-scene="blackhole" tabindex="0"></div>
+
+              <div class="viewport-dock">
+                <div class="dock-sliders">
+                  <label class="slider-control">
+                    <span>Accretion Spin</span>
+                    <input id="bh-spin-slider" type="range" min="0.2" max="2.5" step="0.05" value="1.0" />
+                  </label>
+                  <label class="slider-control">
+                    <span>Lensing Mass</span>
+                    <input id="bh-mass-slider" type="range" min="0.6" max="1.6" step="0.05" value="1.0" />
+                  </label>
+                </div>
+                <div class="dock-controls">
+                  <button type="button" class="ctrl-btn" data-action="zoom-in" data-target="blackhole">+</button>
+                  <button type="button" class="ctrl-btn" data-action="zoom-out" data-target="blackhole">-</button>
+                  <button type="button" class="ctrl-btn" data-action="toggle-pause" data-target="blackhole">Pause</button>
+                  <button type="button" class="ctrl-btn" data-action="reset-camera" data-target="blackhole">Reset</button>
+                  <button type="button" class="ctrl-btn" data-action="fullscreen" data-target="blackhole">
+                    Fullscreen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="info-panel">
+              <p class="info-kicker">Kerr Rotating Singularity · Sagittarius A* Class</p>
+              <h3 class="info-title">Event Horizon &amp; Accretion Physics</h3>
+              <p class="info-desc">
+                Matter spiraling toward the event horizon compresses to millions of Kelvin, emitting intense orange and
+                ultraviolet plasma light while gravity bends background starlight into an Einstein ring.
+              </p>
+
+              <div class="metrics-grid">
+                <div class="metric-cell">
+                  <span class="metric-label">Schwarzschild Radius</span>
+                  <span class="metric-value">12.0M km</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Inner Disk Temp</span>
+                  <span class="metric-value">10 Billion K</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Escape Velocity</span>
+                  <span class="metric-value">299,792 km/s</span>
+                </div>
+              </div>
+
+              <div class="physics-notes">
+                <div class="physics-item">
+                  <h4>Gravitational Lensing</h4>
+                  <p>Light from behind the accretion disk bends over and beneath the shadow, creating dual halo arcs.</p>
+                </div>
+                <div class="physics-item">
+                  <h4>Photon Sphere</h4>
+                  <p>At 1.5× the Schwarzschild radius, photons orbit unstably along the glowing golden rim.</p>
+                </div>
+                <div class="physics-item">
+                  <h4>Relativistic Jets</h4>
+                  <p>Twisted magnetic field lines channel ionized particles outward along the rotational poles.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 4: NEBULA EXPLORER                                       -->
+      <!-- ================================================================ -->
+      <section id="nebula" class="explorer-section">
+        <div class="section-container">
+          <div class="section-header reveal-up">
+            <p class="section-kicker">Interstellar Nurseries · Ionized Clouds</p>
+            <h2 class="section-title">Nebula Explorer</h2>
+            <p class="section-lead">
+              Fly inside luminous cosmic clouds where dying supernovae and newborn stars sculpt pillars of hydrogen,
+              oxygen, and sulfur across light-years of space.
+            </p>
+          </div>
+
+          <div class="selector-strip reveal-up" role="tablist" aria-label="Nebula Selection">
+            <button type="button" class="tab-btn is-active" data-nebula="orion" role="tab" aria-selected="true">
+              Orion Nebula
+            </button>
+            <button type="button" class="tab-btn" data-nebula="eagle" role="tab" aria-selected="false">
+              Eagle Nebula
+            </button>
+            <button type="button" class="tab-btn" data-nebula="crab" role="tab" aria-selected="false">
+              Crab Nebula
+            </button>
+            <button type="button" class="tab-btn" data-nebula="carina" role="tab" aria-selected="false">
+              Carina Nebula
+            </button>
+          </div>
+
+          <div class="explorer-grid reveal-up" id="shell-nebula">
+            <div class="viewport-frame">
+              <div id="stage-nebula" class="stage-viewport" data-scene="nebula" tabindex="0"></div>
+
+              <div class="viewport-dock">
+                <div class="dock-hint">Drag to orbit clouds · Scroll to dive inside · Click beacons</div>
+                <div class="dock-controls">
+                  <button type="button" class="ctrl-btn" data-action="zoom-in" data-target="nebula">+</button>
+                  <button type="button" class="ctrl-btn" data-action="zoom-out" data-target="nebula">-</button>
+                  <button type="button" class="ctrl-btn" data-action="toggle-pause" data-target="nebula">Pause</button>
+                  <button type="button" class="ctrl-btn" data-action="reset-camera" data-target="nebula">Reset</button>
+                  <button type="button" class="ctrl-btn" data-action="fullscreen" data-target="nebula">
+                    Fullscreen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="info-panel" aria-live="polite">
+              <p id="nebula-type" class="info-kicker">Diffuse Emission Nebula</p>
+              <h3 id="nebula-name" class="info-title">Orion Nebula (M42)</h3>
+              <p id="nebula-desc" class="info-desc">
+                A glowing stellar nursery visible to the unaided eye, sculpted by fierce ultraviolet radiation from four
+                massive young stars blazing at its heart.
+              </p>
+
+              <div class="metrics-grid">
+                <div class="metric-cell">
+                  <span class="metric-label">Distance</span>
+                  <span id="nebula-distance" class="metric-value">1,344 ly</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Span</span>
+                  <span id="nebula-span" class="metric-value">24 ly</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Landmark</span>
+                  <span id="nebula-discovery" class="metric-value">Trapezium Cluster</span>
+                </div>
+              </div>
+
+              <div class="hotspot-box">
+                <p id="nebula-hotspot-kicker" class="hotspot-kicker">Nebula Feature · Interactive Beacon</p>
+                <h4 id="nebula-hotspot-title" class="hotspot-title">Select a glowing beacon in the nebula</h4>
+                <p id="nebula-hotspot-detail" class="hotspot-detail">
+                  Click the 3D beacon rings to inspect star-forming pillars, protostars, or neutron pulsars.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 5: PLANET EXPLORER                                       -->
+      <!-- ================================================================ -->
+      <section id="planets" class="explorer-section section-alt">
+        <div class="section-container">
+          <div class="section-header reveal-up">
+            <p class="section-kicker">Solar System Atlas · Planetary Worlds</p>
+            <h2 class="section-title">Planet Explorer</h2>
+            <p class="section-lead">
+              Examine every planet in our Solar System in high-detail procedural 3D—from Mercury’s cratered crust and
+              Earth’s oceanic atmosphere to Saturn’s icy Cassini Division rings.
+            </p>
+          </div>
+
+          <div class="selector-strip selector-planets reveal-up" role="tablist" aria-label="Planet Selection">
+            <button type="button" class="tab-btn" data-planet="mercury" role="tab" aria-selected="false">Mercury</button>
+            <button type="button" class="tab-btn" data-planet="venus" role="tab" aria-selected="false">Venus</button>
+            <button type="button" class="tab-btn is-active" data-planet="earth" role="tab" aria-selected="true">
+              Earth
+            </button>
+            <button type="button" class="tab-btn" data-planet="mars" role="tab" aria-selected="false">Mars</button>
+            <button type="button" class="tab-btn" data-planet="jupiter" role="tab" aria-selected="false">Jupiter</button>
+            <button type="button" class="tab-btn" data-planet="saturn" role="tab" aria-selected="false">Saturn</button>
+            <button type="button" class="tab-btn" data-planet="uranus" role="tab" aria-selected="false">Uranus</button>
+            <button type="button" class="tab-btn" data-planet="neptune" role="tab" aria-selected="false">Neptune</button>
+          </div>
+
+          <div class="explorer-grid reveal-up" id="shell-planets">
+            <div class="viewport-frame">
+              <div id="stage-planets" class="stage-viewport" data-scene="planets" tabindex="0"></div>
+
+              <div class="viewport-dock">
+                <div class="dock-toggles">
+                  <button id="toggle-atmosphere-btn" type="button" class="ctrl-btn is-active-toggle">
+                    Atmosphere: On
+                  </button>
+                </div>
+                <div class="dock-controls">
+                  <button type="button" class="ctrl-btn" data-action="zoom-in" data-target="planets">+</button>
+                  <button type="button" class="ctrl-btn" data-action="zoom-out" data-target="planets">-</button>
+                  <button type="button" class="ctrl-btn" data-action="toggle-pause" data-target="planets">Pause</button>
+                  <button type="button" class="ctrl-btn" data-action="reset-camera" data-target="planets">Reset</button>
+                  <button type="button" class="ctrl-btn" data-action="fullscreen" data-target="planets">
+                    Fullscreen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="info-panel" aria-live="polite">
+              <p id="planet-class" class="info-kicker">Oceanic Terrestrial World</p>
+              <h3 id="planet-name" class="info-title">Earth</h3>
+              <p id="planet-desc" class="info-desc">
+                Our dynamic blue oasis—the only known world harboring liquid surface oceans, active plate tectonics, a
+                protective magnetosphere, and a thriving biosphere.
+              </p>
+
+              <div class="metrics-grid metrics-grid-2">
+                <div class="metric-cell">
+                  <span class="metric-label">Diameter</span>
+                  <span id="planet-diameter" class="metric-value">12,742 km</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Solar Distance</span>
+                  <span id="planet-distance" class="metric-value">149.6M km (1.00 AU)</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Orbital Period</span>
+                  <span id="planet-orbit" class="metric-value">365.25 days</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Rotation Day</span>
+                  <span id="planet-day" class="metric-value">23h 56m</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Temperature</span>
+                  <span id="planet-temp" class="metric-value">15°C (Mean)</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Known Moons</span>
+                  <span id="planet-moons" class="metric-value">1 (Luna)</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 6: DEEP SPACE EXPLORATION                                -->
+      <!-- ================================================================ -->
+      <section id="deepspace" class="explorer-section">
+        <div class="section-container">
+          <div class="section-header reveal-up">
+            <p class="section-kicker">Interstellar Transit · Outer Horizon</p>
+            <h2 class="section-title">Deep Space Exploration</h2>
+            <p class="section-lead">
+              Navigate an unbounded expanse of drifting mineral asteroids, ionized comet tails, and distant quasars.
+              Adjust transit velocity or click celestial beacons to inspect cosmic phenomena.
+            </p>
+          </div>
+
+          <div class="explorer-grid reveal-up" id="shell-deepspace">
+            <div class="viewport-frame">
+              <div id="stage-deepspace" class="stage-viewport" data-scene="deepspace" tabindex="0"></div>
+
+              <div class="viewport-dock">
+                <div class="dock-sliders">
+                  <label class="slider-control">
+                    <span>Transit Velocity</span>
+                    <input id="ds-speed-slider" type="range" min="0.1" max="3.5" step="0.1" value="1.0" />
+                  </label>
+                </div>
+                <div class="dock-controls">
+                  <button type="button" class="ctrl-btn" data-action="zoom-in" data-target="deepspace">+</button>
+                  <button type="button" class="ctrl-btn" data-action="zoom-out" data-target="deepspace">-</button>
+                  <button type="button" class="ctrl-btn" data-action="toggle-pause" data-target="deepspace">Pause</button>
+                  <button type="button" class="ctrl-btn" data-action="reset-camera" data-target="deepspace">Reset</button>
+                  <button type="button" class="ctrl-btn" data-action="fullscreen" data-target="deepspace">
+                    Fullscreen
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="info-panel" aria-live="polite">
+              <p id="ds-kicker" class="info-kicker">Deep Space Telemetry · Active Transit</p>
+              <h3 id="ds-title" class="info-title">Interstellar Drift Sector</h3>
+              <p id="ds-desc" class="info-desc">
+                Click any glowing cyan, violet, or amber target beacon in the 3D field to inspect comets, iron-nickel
+                asteroids, and distant relativistic quasars.
+              </p>
+
+              <div class="metrics-grid">
+                <div class="metric-cell">
+                  <span class="metric-label">Cosmic Background</span>
+                  <span class="metric-value">2.725 K</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Observable Horizon</span>
+                  <span class="metric-value">46.5B ly</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-label">Comet Ion Tail</span>
+                  <span class="metric-value">Up to 100M km</span>
+                </div>
+              </div>
+
+              <div class="physics-notes">
+                <div class="physics-item">
+                  <h4>Cometary Plasma Tails</h4>
+                  <p>Solar radiation vaporizes volatile ices, sweeping glowing ionized gas directly away from the Sun.</p>
+                </div>
+                <div class="physics-item">
+                  <h4>Iron-Nickel Asteroids</h4>
+                  <p>Shattered planetary embryos preserve raw metallic history from the Solar System’s birth.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION 7: SPACE FACTS                                           -->
+      <!-- ================================================================ -->
+      <section id="facts" class="facts-section section-alt">
+        <div class="section-container">
+          <div class="section-header reveal-up">
+            <p class="section-kicker">Cosmic Knowledge · Verified Wonders</p>
+            <h2 class="section-title">Astounding Space Facts</h2>
+            <p class="section-lead">
+              Fundamental truths of astrophysics that reshape our perspective on time, gravity, and scale.
+            </p>
+          </div>
+
+          <div class="facts-grid">
+            <article class="fact-card">
+              <div class="fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="12" cy="12" r="4.5" />
+                  <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+                </svg>
+              </div>
+              <p class="fact-meta">01 · Stellar Physics</p>
+              <h3>The Sun Is a Star</h3>
+              <p>
+                Our Sun is a G-type main-sequence yellow dwarf star fusing 600 million tons of hydrogen into helium every
+                second, holding 99.86% of the Solar System’s total mass.
+              </p>
+            </article>
+
+            <article class="fact-card">
+              <div class="fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M4.5 9.5h15M5 14.5h14" />
+                </svg>
+              </div>
+              <p class="fact-meta">02 · Gas Giants</p>
+              <h3>Jupiter Is the Largest Planet</h3>
+              <p>
+                More than 1,300 Earths could fit inside Jupiter’s volume. Its massive gravitational pull shields inner
+                rocky planets by deflecting wandering comets and asteroids.
+              </p>
+            </article>
+
+            <article class="fact-card">
+              <div class="fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="12" cy="12" r="7" />
+                  <path d="M12 8v4l3 2" />
+                </svg>
+              </div>
+              <p class="fact-meta">03 · Orbital Mechanics</p>
+              <h3>A Day on Venus Is Longer Than Its Year</h3>
+              <p>
+                Venus completes an orbit around the Sun in 225 Earth days, yet takes 243 Earth days to rotate once on
+                its axis—and spins in the opposite direction of most planets.
+              </p>
+            </article>
+
+            <article class="fact-card">
+              <div class="fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="12" cy="12" r="3" />
+                  <circle cx="12" cy="12" r="8" stroke-dasharray="3 3" />
+                  <path d="M12 2v4M12 18v4" />
+                </svg>
+              </div>
+              <p class="fact-meta">04 · Stellar Remnants</p>
+              <h3>Neutron Stars Are Extremely Dense</h3>
+              <p>
+                Formed when giant stars collapse, neutron stars pack more mass than our Sun into a sphere 20 kilometers
+                wide—a single teaspoon of its matter weighs over a billion tons.
+              </p>
+            </article>
+
+            <article class="fact-card">
+              <div class="fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)" />
+                  <circle cx="12" cy="12" r="2" />
+                </svg>
+              </div>
+              <p class="fact-meta">05 · Cosmology</p>
+              <h3>Billions of Galaxies Exist</h3>
+              <p>
+                Deep-field surveys reveal that the observable universe spans 93 billion light-years and contains an
+                estimated 2 trillion galaxies, each hosting billions of stars.
+              </p>
+            </article>
+
+            <article class="fact-card">
+              <div class="fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="9" cy="12" r="4" />
+                  <circle cx="15" cy="12" r="4" />
+                </svg>
+              </div>
+              <p class="fact-meta">06 · Galactic Evolution</p>
+              <h3>Milky Way &amp; Andromeda Will Merge</h3>
+              <p>
+                Hurting toward each other at 110 kilometers per second, our Milky Way and Andromeda will begin merging in
+                4.5 billion years to form a giant elliptical galaxy.
+              </p>
+            </article>
+
+            <article class="fact-card">
+              <div class="fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M3 12c3-5 6-5 9 0s6 5 9 0" />
+                  <circle cx="12" cy="12" r="2.2" />
+                </svg>
+              </div>
+              <p class="fact-meta">07 · General Relativity</p>
+              <h3>Time Slows Near Black Holes</h3>
+              <p>
+                Extreme spacetime curvature near an event horizon causes clocks to tick measurably slower compared to
+                distant observers—a phenomenon confirmed by relativistic physics.
+              </p>
+            </article>
+
+            <article class="fact-card">
+              <div class="fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M4 18L20 6M15 6h5v5" />
+                  <circle cx="6" cy="17" r="2" />
+                </svg>
+              </div>
+              <p class="fact-meta">08 · Light &amp; Cosmic Time</p>
+              <h3>Deep Space Is a Time Machine</h3>
+              <p>
+                Because light travels at a finite 299,792 km/s, observing galaxies 13 billion light-years away lets us
+                directly witness the universe in its infancy.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Clean Editorial Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-wordmark">UNIVERSE EXPLORER</span>
+          <p>Explore Beyond the Infinite · Interactive 3D Space Visualization</p>
+        </div>
+        <div class="footer-links">
+          <a href="#hero">Home</a>
+          <a href="#galaxies">Galaxies</a>
+          <a href="#blackhole">Black Holes</a>
+          <a href="#nebula">Nebula</a>
+          <a href="#planets">Planets</a>
+          <a href="#deepspace">Deep Space</a>
+          <a href="#facts">Space Facts</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
