@@ -1,6 +1,0 @@
-{
-  "name": "Universe Explorer",
-  "description": "Explore Beyond the Infinite — An interactive 3D space exploration platform featuring galaxies, black holes, nebulae, planets, and deep space built with Three.js, WebGL, and GSAP.",
-  "requestFramePermissions": [],
-  "majorCapabilities": []
-}
